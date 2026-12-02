@@ -1,0 +1,268 @@
+<title>Inbox Triage</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one narrow reading column, grouped by priority, each item a checkable row */
+:root{
+  --bg:#f6f7f8; --surface:#ffffff; --fg:#1b2026; --muted:#5d6670; --line:#dde1e5;
+  --accent:#1d5fbf; --urgent:#c0392b; --action:#b86e00; --fyi:#2f7d5b; --low:#7a828b;
+  --done:#9aa2aa;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121518; --surface:#1a1e22; --fg:#e4e7ea; --muted:#9aa3ad; --line:#2c3238;
+  --accent:#6ea3f0; --urgent:#ef6f5e; --action:#e8a33d; --fyi:#5cc195; --low:#8e969f; --done:#646c74; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121518; --surface:#1a1e22; --fg:#e4e7ea; --muted:#9aa3ad; --line:#2c3238;
+  --accent:#6ea3f0; --urgent:#ef6f5e; --action:#e8a33d; --fyi:#5cc195; --low:#8e969f; --done:#646c74; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+header h1{font-size:1.6rem;font-weight:600;margin:0;text-wrap:balance}
+header p{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+.meta{font-family:var(--mono);font-size:.8rem;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}
+.meta b{color:var(--fg);font-weight:500}
+section{display:flex;flex-direction:column;gap:10px}
+section>h2{margin:0;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;display:flex;align-items:center;gap:8px}
+section>h2 .dot{width:9px;height:9px;border-radius:50%;background:var(--c)}
+section>h2 .count{font-family:var(--mono);color:var(--muted);font-weight:400;letter-spacing:0}
+.item{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:6px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.item input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--accent);cursor:pointer}
+.item input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.body{min-width:0;display:flex;flex-direction:column;gap:4px}
+.item label{font-weight:500;cursor:pointer}
+.from{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.sum{margin:0;color:var(--fg)}
+.note{margin:0;font-size:.88rem;color:var(--muted)}
+.item a{color:var(--accent);font-size:.85rem;text-decoration:none}
+.item a:hover{text-decoration:underline}
+.item.done{opacity:.55}
+.item.done label{text-decoration:line-through;color:var(--done)}
+.draft{margin:4px 0 0;padding:10px 12px;background:var(--bg);border:1px dashed var(--line);border-radius:4px;font-size:.88rem;white-space:pre-wrap}
+.q{background:var(--surface);border:1px solid var(--accent);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.q h2{margin:0;font-size:1rem;font-weight:600}
+.q p{margin:0}
+.q ul{margin:0;padding-left:18px;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns button{font:inherit;font-size:.9rem;padding:7px 14px;border-radius:5px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.btns button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btns button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.status{font-size:.82rem;color:var(--muted);min-height:1.2em}
+.log{font-size:.88rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.log ul{margin:0;padding-left:18px}
+footer{font-size:.8rem;color:var(--muted)}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Inbox Triage</h1>
+  <p>Run of Wednesday 2 December 2026. Tick items as you read or handle them; ticks are saved and the next run reads them.</p>
+  <div class="meta"><span>new unread <b>19</b></span><span>archived today <b>11</b></span><span>drafts <b>0</b></span><span id="save-state">loading saved ticks…</span></div>
+</header>
+
+<section style="--c:var(--urgent)">
+  <h2><span class="dot"></span>Urgent <span class="count">1</span></h2>
+  <div class="item" data-id="1a22ff025dbeceff">
+    <input type="checkbox" id="c-1a22ff025dbeceff">
+    <div class="body">
+      <label for="c-1a22ff025dbeceff">Pack 3 comms error on NE-CAT330Z-004 (Van Oord #3)</label>
+      <span class="from">SUNCAR Insight · 1 Dec 05:49</span>
+      <p class="sum">Machine alert: one "LiBal Errors Warnings: CAT.LMU Comm | Pack 3 Error" event on the Van Oord #3 machine.</p>
+      <p class="note">Automated alert, so no reply drafted. Check pack 3 / LMU comms on that machine in Insight; archive once looked at.</p>
+      <a href="https://mail.google.com/mail/?authuser=john@newelectric.nl#all/thread-f:1883347979822092031" target="_blank" rel="noopener">Open in Gmail</a>
+    </div>
+  </div>
+</section>
+
+<section style="--c:var(--action)">
+  <h2><span class="dot"></span>Action needed <span class="count">2</span></h2>
+  <div class="item" data-id="1a23216941a0c6f3">
+    <input type="checkbox" id="c-1a23216941a0c6f3">
+    <div class="body">
+      <label for="c-1a23216941a0c6f3">Merge eShelf PR #88: Undo on cover from stock</label>
+      <span class="from">eshelf-agent · 1 Dec 14:51 · needs admin</span>
+      <p class="sum">Part 3 of eShelf ticket 91 adds Undo for "cover from stock" and reverses the matching bomBOM allocation; only an admin can merge it.</p>
+      <p class="note">Parts 1 (#86) and 2 (#87) are already merged by Jorge. Preview: 192.168.50.38:9988. No email reply needed; merge in Git.</p>
+      <a href="https://git.newelectric.ovh/NewElectric/NEDCKR_LOG_eShelf/pulls/88" target="_blank" rel="noopener">Open PR #88</a>
+    </div>
+  </div>
+  <div class="item" data-id="1a22efd31fae31ed">
+    <input type="checkbox" id="c-1a22efd31fae31ed">
+    <div class="body">
+      <label for="c-1a22efd31fae31ed">Claude Dispatch retires from 7 December</label>
+      <span class="from">Claude Team · 1 Dec 00:24</span>
+      <p class="sum">Dispatch turns off for your account starting 7 Dec; the email explains how to keep your memory and chats before then.</p>
+      <p class="note">If you use Dispatch, export what you need before Sunday. No reply needed.</p>
+      <a href="https://mail.google.com/mail/?authuser=john@newelectric.nl#all/thread-f:1883331284242936301" target="_blank" rel="noopener">Open in Gmail</a>
+    </div>
+  </div>
+</section>
+
+<section style="--c:var(--fyi)">
+  <h2><span class="dot"></span>FYI <span class="count">5</span></h2>
+  <div class="item" data-id="1a2316e91252f697">
+    <input type="checkbox" id="c-1a2316e91252f697">
+    <div class="body">
+      <label for="c-1a2316e91252f697">NEP006-132 HVAC cooling fans is In Review</label>
+      <span class="from">Jira · Adarsha BN · 1 Dec 12:43</span>
+      <p class="sum">Adarsha moved the PWM fan control / oil temperature / new Blink pin map ticket from In Progress to In Review.</p>
+      <p class="note">Adarsha mentioned you on this ticket last week, so the review may be waiting on you.</p>
+      <a href="https://newelectric.atlassian.net/browse/NEP006-132" target="_blank" rel="noopener">Open NEP006-132</a>
+    </div>
+  </div>
+  <div class="item" data-id="1a23219800c486f9">
+    <input type="checkbox" id="c-1a23219800c486f9">
+    <div class="body">
+      <label for="c-1a23219800c486f9">NEP007-83 remote flashing started</label>
+      <span class="from">Jira · Rogier van Rooijen · 1 Dec 15:44</span>
+      <p class="sum">Rogier took the ticket, set it In Progress and added four steps: implement, test on bench, test on machine, make it routine.</p>
+      <a href="https://newelectric.atlassian.net/browse/NEP007-83" target="_blank" rel="noopener">Open NEP007-83</a>
+    </div>
+  </div>
+  <div class="item" data-id="merged-prs-1dec">
+    <input type="checkbox" id="c-merged-prs-1dec">
+    <div class="body">
+      <label for="c-merged-prs-1dec">Four agent PRs merged by Jorge (archived)</label>
+      <span class="from">it@newelectric.nl · 30 Nov – 1 Dec</span>
+      <p class="sum">bomBOM #50 (one "bought as assembly" button) and #51 (reverse Sam's five mistaken receipts on request 113), eShelf #86 and #87 (Undo in History) are merged.</p>
+      <p class="note">#51 runs once at deploy. Worth a glance that lines 2005–2007, 2040, 2041 of request 113 now show Ordered with 0 received.</p>
+    </div>
+  </div>
+  <div class="item" data-id="1a232f4dcb8a4e71">
+    <input type="checkbox" id="c-1a232f4dcb8a4e71">
+    <div class="body">
+      <label for="c-1a232f4dcb8a4e71">Jira weekly update, 1 Dec</label>
+      <span class="from">Jira · 1 Dec</span>
+      <p class="sum">Your weekly digest of Jira activity.</p>
+    </div>
+  </div>
+  <div class="item" data-id="tldr-2dec">
+    <input type="checkbox" id="c-tldr-2dec">
+    <div class="body">
+      <label for="c-tldr-2dec">TLDR issues worth a read</label>
+      <span class="from">TLDR · 6 new, 3 older kept</span>
+      <p class="sum">Most relevant to your agent-driven Git workflow: "Self-hosted software factory, faster LLM evals, self-improving software" (1 Dec) and "Anthropic delays models / pretraining" (1 Dec).</p>
+      <p class="note">Kept from the backlog because they touch your Claude Code setup: "Claude Ship, building a continuous software engine, speeding up code review" (24 Nov), "Claude orchestrator, MCP in 2027" (27 Nov), "How Claude Code reviews code" (27 Oct).</p>
+    </div>
+  </div>
+</section>
+
+<section style="--c:var(--low)">
+  <h2><span class="dot"></span>Low priority <span class="count">3</span></h2>
+  <div class="item" data-id="1a22b7c6847c3dae">
+    <input type="checkbox" id="c-1a22b7c6847c3dae">
+    <div class="body">
+      <label for="c-1a22b7c6847c3dae">Pantacor asks if the NE-W150Fe runs Linux</label>
+      <span class="from">Ricardo Mendoza (Pantacor CEO) · 30 Nov</span>
+      <p class="sum">Cold sales email offering Linux device lifecycle management (releases, recovery, known device state).</p>
+      <p class="note">Kept because it is from a person. Loosely related to NEP007-83 remote flashing if that ever needs a vendor. Tick it once you have decided; next run marks it read.</p>
+    </div>
+  </div>
+  <div class="item" data-id="tldr-30nov">
+    <input type="checkbox" id="c-tldr-30nov">
+    <div class="body">
+      <label for="c-tldr-30nov">Three TLDR issues from 30 Nov</label>
+      <span class="from">TLDR</span>
+      <p class="sum">Gemini account bans, OpenAI sues Apple, faster GraphQL schema loading. Nothing that needs you; archived next run under the 2-day rule.</p>
+    </div>
+  </div>
+  <div class="item" data-id="marketing-2dec">
+    <input type="checkbox" id="c-marketing-2dec">
+    <div class="body">
+      <label for="c-marketing-2dec">Zapier and Atlassian marketing</label>
+      <span class="from">Zapier · Atlassian</span>
+      <p class="sum">"Tell your agent what to automate" and "3 prompts made just for you". Promotional only.</p>
+    </div>
+  </div>
+</section>
+
+<div class="q" id="question">
+  <h2>Backlog question of the day</h2>
+  <p>Nine Jira notifications about the <b>W150Fi Review</b> tickets (16–27 Nov) are still in your inbox. Have you handled these in Jira itself? If yes, the next run archives all nine.</p>
+  <ul>
+    <li>NEP007-121 connect all packs at once</li>
+    <li>NEP007-131 isolation test on lowest pack (4.10)</li>
+    <li>NEP007-132 time limit on DC link &lt; 60 V</li>
+    <li>NEP007-133 one plan for OBS bench tests OT1–OT11</li>
+    <li>NEP007-134 DC charge stop requests 0 A first (7.5)</li>
+    <li>NEP007-136 verify LV on Beast controller (3.11)</li>
+    <li>NEP007-137 300 A per pack, 700 A total</li>
+    <li>NEP007-139 remove per-pack precharge check</li>
+    <li>NEP007-140 display alert on welded contactor</li>
+  </ul>
+  <div class="btns" role="group" aria-label="Answer">
+    <button type="button" id="ans-yes" data-a="yes" aria-pressed="false">Yes, archive them</button>
+    <button type="button" id="ans-no" data-a="no" aria-pressed="false">No, keep them</button>
+  </div>
+  <div class="status" id="q-status"></div>
+</div>
+
+<div class="log">
+  <b style="color:var(--fg)">Cleared from the backlog today</b>
+  <ul>
+    <li>4 merged agent PR threads (bomBOM #50, #51; eShelf #86, #87)</li>
+    <li>2 TLDR issues older than 2 days with nothing key ("100x engineers", "Opus 5.6 testing")</li>
+    <li>1 Zapier newsletter ("That's a wrap on Build Week")</li>
+    <li>2 Jira updates and 2 Google Chat "while you were away" notices older than 2 weeks</li>
+  </ul>
+</div>
+
+<footer>No drafts were written: today's urgent and action items are automated alerts or PRs, with no person to reply to.</footer>
+</div>
+
+<script>
+(function(){
+  const RUN = "2026-12-02";
+  const items = Array.from(document.querySelectorAll(".item"));
+  const saveEl = document.getElementById("save-state");
+  const qStatus = document.getElementById("q-status");
+  const btns = Array.from(document.querySelectorAll("#question button"));
+  let db = null;
+
+  function paint(id, on){
+    const el = document.querySelector('.item[data-id="'+id+'"]');
+    if(!el) return;
+    el.querySelector("input").checked = !!on;
+    el.classList.toggle("done", !!on);
+  }
+  function paintAnswer(a){
+    btns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.a === a)));
+    qStatus.textContent = a ? "Saved. The next run acts on this answer." : "";
+  }
+  // Local fallback so ticks still show on this device without the store.
+  function lget(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lset(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+
+  items.forEach(el => {
+    const id = el.dataset.id;
+    if(lget("chk:"+id) === "1") paint(id, true);
+    el.querySelector("input").addEventListener("change", async ev => {
+      const on = ev.target.checked;
+      paint(id, on); lset("chk:"+id, on ? "1" : "0");
+      if(db){
+        try{ await db.doc("checks/"+id).set({done:on, run:RUN, at:new Date().toISOString()}); saveEl.textContent = "ticks saved"; }
+        catch(e){ saveEl.textContent = "could not save tick; kept on this device"; }
+      }
+    });
+  });
+  const la = lget("answer:"+RUN); if(la) paintAnswer(la);
+  btns.forEach(b => b.addEventListener("click", async () => {
+    const a = b.dataset.a; paintAnswer(a); lset("answer:"+RUN, a);
+    if(db){
+      try{ await db.doc("answers/"+RUN).set({question:"w150fi-review-jira", answer:a, at:new Date().toISOString()}); }
+      catch(e){ qStatus.textContent = "Could not save the answer; it is kept on this device only."; }
+    } else { qStatus.textContent = "Saved on this device only; the next run cannot see it."; }
+  }));
+
+  const timer = setTimeout(() => { if(saveEl.textContent.startsWith("loading")) saveEl.textContent = "saved ticks not reachable yet"; }, 10000);
+  (async () => {
+    db = window.claude ? await window.claude.use("db") : null;
+    if(!db){ clearTimeout(timer); saveEl.textContent = "ticks kept on this device only"; return; }
+    db.collection("checks").onSnapshot(snap => {
+      if(!snap.metadata.fromCache){ clearTimeout(timer); saveEl.textContent = "ticks synced"; }
+      snap.docs.forEach(d => { const v = d.data(); if(v) paint(d.id, v.done); });
+    }, () => { clearTimeout(timer); saveEl.textContent = "ticks kept on this device only"; });
+    db.doc("answers/"+RUN).onSnapshot(s => { if(s.exists){ const v = s.data(); if(v && v.answer) paintAnswer(v.answer); } }, () => {});
+  })();
+})();
+</script>

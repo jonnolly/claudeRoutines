@@ -1,0 +1,25 @@
+{
+  "artifact_url": "https://claude.ai/artifact/FKnxo1Geo7QcPv7aE7synR",
+  "last_run": "2026-12-02",
+  "db": {
+    "checks": "checks/<threadId or item key> {done, run, at}  -- ticked items; people emails ticked => mark read",
+    "answers": "answers/<run date> {question, answer: yes|no}"
+  },
+  "pending_question": {
+    "asked": "2026-12-02",
+    "id": "w150fi-review-jira",
+    "on_yes": "archive these threads",
+    "threads": ["1a1e981e3be53887", "1a1e9dab514a73e0", "1a1e9b22d6d598e7", "1a1e9d74896c261c", "1a1e9d839eb460b4", "1a1ef321bca7d601", "1a1ea1f2d700e268", "1a1e9daa673412fb", "1a2181833c4e053c"]
+  },
+  "tldr_kept_as_important": ["1a20d9370b684204", "1a21d143fb21d493", "1a17d295ed700b76"],
+  "next_run_todo": [
+    "Archive TLDR 30 Nov issues 1a22d12042dd741f, 1a22c86b8eb92ef2, 1a22c6a9573c9343 (2-day rule) unless important",
+    "If item 1a22ff025dbeceff (Suncar alert) or merged-PR/FYI items are ticked, archive them",
+    "If 1a22b7c6847c3dae (Ricardo/Pantacor) ticked, mark read (keep in inbox)"
+  ],
+  "backlog_candidates": [
+    "Google Chat 'while away' notices from Adarsha, Sam, Rogier, Jorge (Nov 20-28)",
+    "Jira assignments NE124-183, NEP006-121",
+    "Old person threads from 2022-2025 (A45/DGS/Terox/Engiro/Hydac) still in inbox"
+  ]
+}
