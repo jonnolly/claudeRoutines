@@ -1,0 +1,171 @@
+<title>Inbox Triage</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single reading column, run header then category groups, each item a checkable row */
+:root {
+  --bg: #f6f7f5; --surface: #ffffff; --fg: #1d2320; --muted: #5f6a64; --line: #dfe3df;
+  --accent: #1f7a5a; --urgent: #b4321f; --action: #a86410; --fyi: #2b5f9e; --low: #7a817d;
+  --done-fg: #9aa29d;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121614; --surface: #1a1f1c; --fg: #e4e9e6; --muted: #98a39d; --line: #2c3430;
+  --accent: #4cc497; --urgent: #f07a65; --action: #e6a54a; --fyi: #7fb0ec; --low: #8d9590; --done-fg: #5e6762;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121614; --surface: #1a1f1c; --fg: #e4e9e6; --muted: #98a39d; --line: #2c3430;
+  --accent: #4cc497; --urgent: #f07a65; --action: #e6a54a; --fyi: #7fb0ec; --low: #8d9590; --done-fg: #5e6762;
+  color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 760px; margin: 0 auto; padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px; }
+header h1 { font-size: 1.6rem; font-weight: 600; margin: 0; text-wrap: balance; }
+header p { margin: 4px 0 0; color: var(--muted); }
+.status { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.progress { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.bar { flex: 1; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+.count { font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.run { display: flex; flex-direction: column; gap: 18px; }
+.run > h2 { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0;
+  border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.group { display: flex; flex-direction: column; gap: 8px; }
+.group h3 { margin: 0; font-size: .95rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.pill { font-family: var(--font-mono); font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; }
+.cat-Urgent { color: var(--urgent); } .cat-Action { color: var(--action); } .cat-FYI { color: var(--fyi); } .cat-Low { color: var(--low); }
+.item { display: grid; grid-template-columns: 28px 1fr; gap: 10px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 8px; padding: 12px 14px; }
+.item input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
+.item input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.body { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.subj { font-weight: 500; overflow-wrap: anywhere; }
+.meta { font-family: var(--font-mono); font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.sum { margin: 0; }
+.draft { margin-top: 6px; border-left: 3px solid var(--action); padding: 6px 10px; background: var(--bg); border-radius: 0 6px 6px 0; font-size: 14px; white-space: pre-wrap; }
+.links { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; }
+.links a { color: var(--accent); }
+.item.done .subj, .item.done .sum { color: var(--done-fg); text-decoration: line-through; }
+.item.done .draft, .item.done .links { opacity: .5; }
+.question { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.question h2 { margin: 0; font-size: 1rem; }
+.question p { margin: 0; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opts button { text-align: left; font: inherit; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+.opts button:hover { border-color: var(--accent); }
+.opts button.chosen { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--bg)); font-weight: 500; }
+.opts button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.note { font-size: 13px; color: var(--muted); }
+.empty { color: var(--muted); padding: 24px; border: 1px dashed var(--line); border-radius: 8px; text-align: center; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Inbox Triage</h1>
+    <p>Tick items as you read or deal with them. Ticks are saved and picked up by the next morning run.</p>
+    <div class="progress"><div class="bar"><i id="bar"></i></div><span class="count" id="count">0 / 0</span></div>
+    <div class="status" id="status">Loading saved items…</div>
+  </header>
+  <section id="question"></section>
+  <main id="runs"><div class="empty">Items from each morning run appear here, grouped Urgent, Action Needed, FYI, Low Priority.</div></main>
+</div>
+
+<script>
+const CATS = [["Urgent","Urgent"],["Action","Action Needed"],["FYI","FYI"],["Low","Low Priority"]];
+const $ = (id) => document.getElementById(id);
+let db = null, items = [], questions = [];
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function safeLink(href, label) { if (typeof href !== "string" || !href.startsWith("https://")) return null; const a = el("a", null, label); a.href = href; a.target = "_blank"; a.rel = "noopener"; return a; }
+
+function renderItems() {
+  const runs = $("runs"); runs.replaceChildren();
+  if (!items.length) { runs.append(el("div", "empty", "No items yet. The next morning run adds them here.")); updateCount(); return; }
+  const byRun = {};
+  items.forEach(it => (byRun[it.run] ||= []).push(it));
+  Object.keys(byRun).sort().reverse().forEach(run => {
+    const sec = el("section", "run"); sec.append(el("h2", null, "Run of " + run));
+    CATS.forEach(([key, label]) => {
+      const list = byRun[run].filter(i => i.category === key).sort((a,b) => (a.order||0)-(b.order||0));
+      if (!list.length) return;
+      const g = el("div", "group"); const h = el("h3", "cat-" + key);
+      h.append(el("span", null, label), el("span", "pill", String(list.length))); g.append(h);
+      list.forEach(it => g.append(renderItem(it)));
+      sec.append(g);
+    });
+    runs.append(sec);
+  });
+  updateCount();
+}
+
+function renderItem(it) {
+  const row = el("div", "item" + (it.done ? " done" : ""));
+  const cb = document.createElement("input"); cb.type = "checkbox"; cb.id = "cb-" + it.id; cb.checked = !!it.done;
+  cb.setAttribute("aria-label", "Mark done: " + (it.subject || ""));
+  cb.addEventListener("change", () => toggle(it, cb.checked, row));
+  const b = el("div", "body");
+  const lab = el("label", "subj", it.subject || ""); lab.htmlFor = cb.id; b.append(lab);
+  b.append(el("div", "meta", [it.from, it.date].filter(Boolean).join(" · ")));
+  if (it.summary) b.append(el("p", "sum", it.summary));
+  if (it.draft) b.append(el("div", "draft", it.draft));
+  const links = el("div", "links");
+  const a1 = safeLink(it.viewUrl, "Open in Gmail"); if (a1) links.append(a1);
+  const a2 = safeLink(it.draftUrl, "Open draft reply"); if (a2) links.append(a2);
+  if (links.children.length) b.append(links);
+  row.append(cb, b); return row;
+}
+
+async function toggle(it, done, row) {
+  row.classList.toggle("done", done); it.done = done; updateCount();
+  if (!db) { $("status").textContent = "Not saved: sign in to claude.ai to keep ticks."; return; }
+  try { await db.doc("items/" + it.id).update({ done, doneAt: done ? new Date().toISOString() : null }); $("status").textContent = "Saved."; }
+  catch (e) { $("status").textContent = "Could not save that tick (" + (e && e.code || "error") + "). Try again in a moment."; }
+}
+
+function updateCount() {
+  const done = items.filter(i => i.done).length, total = items.length;
+  $("count").textContent = done + " / " + total; $("bar").style.width = total ? (100 * done / total) + "%" : "0";
+}
+
+function renderQuestion() {
+  const box = $("question"); box.replaceChildren();
+  const q = questions.filter(q => !q.closed).sort((a,b) => String(b.run).localeCompare(String(a.run)))[0];
+  if (!q) return;
+  const card = el("div", "question");
+  card.append(el("h2", null, "Backlog question of the day"), el("p", null, q.question || ""));
+  if (q.context) card.append(el("p", "note", q.context));
+  const opts = el("div", "opts");
+  (q.options || []).forEach((o, idx) => {
+    const btn = el("button", q.answer === idx ? "chosen" : null, o); btn.type = "button"; btn.id = "opt-" + idx;
+    btn.addEventListener("click", () => answer(q, idx));
+    opts.append(btn);
+  });
+  card.append(opts, el("p", "note", q.answer != null ? "Answer saved. The next run carries out this clean-up." : "Pick one. The next run carries out the matching clean-up."));
+  box.append(card);
+}
+
+async function answer(q, idx) {
+  if (!db) { $("status").textContent = "Not saved: sign in to claude.ai to answer."; return; }
+  q.answer = idx; renderQuestion();
+  try { await db.doc("questions/" + q.id).update({ answer: idx, answeredAt: new Date().toISOString() }); $("status").textContent = "Answer saved."; }
+  catch (e) { $("status").textContent = "Could not save the answer (" + (e && e.code || "error") + ")."; }
+}
+
+(async () => {
+  try { db = await claude.use("db"); } catch (e) { db = null; }
+  if (!db) { $("status").textContent = "Saved items need a signed-in claude.ai view."; return; }
+  let loaded = { i: false, q: false };
+  const timer = setTimeout(() => { if (!loaded.i) $("status").textContent = "Saved items can't be reached yet; they will appear when the connection returns."; }, 10000);
+  db.collection("items").onSnapshot(snap => {
+    items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (!snap.metadata.fromCache) { loaded.i = true; clearTimeout(timer); $("status").textContent = "Up to date."; }
+    renderItems();
+  }, e => { clearTimeout(timer); $("status").textContent = "Could not load items (" + e.code + ")."; });
+  db.collection("questions").onSnapshot(snap => {
+    questions = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderQuestion();
+  }, () => {});
+})();
+</script>
